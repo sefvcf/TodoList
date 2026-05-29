@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>待办清单</title><style>*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#0d1117;color:#e6edf3;padding:20px;min-height:100vh}
+.container{max-width:600px;margin:0 auto}
+h1{font-size:1.3em;color:#58a6ff;margin-bottom:16px}
+.stats{display:flex;gap:12px;margin-bottom:16px}
+.stat{flex:1;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;text-align:center}
+.stat .num{font-size:1.5em;font-weight:bold}.stat .label{font-size:0.8em;color:#8b949e;margin-top:2px}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.bar input{flex:1;padding:10px 12px;background:#21262d;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:0.95em;outline:none}
+.bar input:focus{border-color:#58a6ff}
+.bar button{padding:10px 16px;background:#238636;border:none;border-radius:8px;color:#fff;cursor:pointer}
+.filter{display:flex;gap:6px;margin-bottom:12px}
+.filter button{padding:6px 12px;border:1px solid #30363d;border-radius:6px;background:#21262d;color:#8b949e;cursor:pointer;font-size:0.8em}
+.filter button.active{background:#58a6ff;border-color:#58a6ff;color:#fff}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#161b22;border:1px solid #30363d;border-radius:8px;margin-bottom:6px;transition:all .2s}
+.item.done{opacity:.5}.item.done .text{text-decoration:line-through;color:#484f58}
+.item input[type="checkbox"]{width:18px;height:18px;accent-color:#3fb950;cursor:pointer}
+.item .text{flex:1;word-break:break-word}
+.item .del{background:none;border:none;color:#484f58;cursor:pointer;font-size:1em;padding:2px 6px;border-radius:4px}
+.item .del:hover{background:#f8514933;color:#f85149}
+.empty{text-align:center;padding:40px;color:#484f58}
+</style></head><body>
+<div class="container">
+<h1>✅ 待办清单</h1>
+<div class="stats"><div class="stat"><div class="num" id="statTotal">0</div><div class="label">总任务</div></div>
+<div class="stat"><div class="num" id="statActive" style="color:#58a6ff">0</div><div class="label">待完成</div></div>
+<div class="stat"><div class="num" id="statDone" style="color:#3fb950">0</div><div class="label">已完成</div></div></div>
+<div class="bar"><input type="text" id="input" placeholder="添加新任务..." onkeydown="if(event.key==='Enter')add()"><button onclick="add()">添加</button></div>
+<div class="filter"><button class="active" onclick="setFilter('all',this)">全部</button><button onclick="setFilter('active',this)">待办</button><button onclick="setFilter('done',this)">已完成</button><button onclick="clearDone()" style="margin-left:auto;color:#f85149">清除已完成</button></div>
+<div id="list"></div></div>
+<script>let todos=JSON.parse(localStorage.getItem("todos")||"[]");let filter="all";
+function save(){localStorage.setItem("todos",JSON.stringify(todos));render()}
+function render(){const filtered=todos.filter(t=>filter==="all"?true:filter==="active"?!t.done:t.done);const list=document.getElementById("list");if(filtered.length===0){list.innerHTML='<div class="empty">📋 没有任务</div>';updateStats();return}
+list.innerHTML=filtered.map((t,i)=>{
+const idx=todos.indexOf(t);
+return '<div class="item'+(t.done?' done':'')+'"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggle('+idx+')"><span class="text">'+esc(t.text)+'</span><button class="del" onclick="del('+idx+')">✕</button></div>'
+}).join("");updateStats()}
+function updateStats(){const total=todos.length;const active=todos.filter(t=>!t.done).length;const done=total-active;document.getElementById("statTotal").textContent=total;document.getElementById("statActive").textContent=active;document.getElementById("statDone").textContent=done}
+function add(){const text=document.getElementById("input").value.trim();if(!text)return;todos.unshift({text,done:false,time:Date.now()});document.getElementById("input").value="";save()}
+function toggle(i){todos[i].done=!todos[i].done;save()}
+function del(i){todos.splice(i,1);save()}
+function setFilter(f,btn){filter=f;document.querySelectorAll(".filter button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");render()}
+function clearDone(){todos=todos.filter(t=>!t.done);save()}
+function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+render()
+</script></body></html>
